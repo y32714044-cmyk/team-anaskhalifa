@@ -1,0 +1,789 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>قانون مور وطاقة الخوادم | بحث علمي تفاعلي</title>
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+<style>
+:root{
+  --bg:#050a18;
+  --bg2:#0a1226;
+  --card:#0d1830;
+  --card2:#111f3d;
+  --border:#1e3a5f;
+  --accent:#00e5ff;
+  --accent2:#7c4dff;
+  --accent3:#00ffa3;
+  --warn:#ff5252;
+  --text:#e6f1ff;
+  --muted:#8ba3c7;
+}
+*{margin:0;padding:0;box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{
+  font-family:'Segoe UI','Tahoma',sans-serif;
+  background:var(--bg);
+  color:var(--text);
+  line-height:1.9;
+  overflow-x:hidden;
+}
+/* خلفية شبكية */
+body::before{
+  content:'';
+  position:fixed;inset:0;
+  background-image:
+    linear-gradient(rgba(0,229,255,.04) 1px,transparent 1px),
+    linear-gradient(90deg,rgba(0,229,255,.04) 1px,transparent 1px);
+  background-size:50px 50px;
+  pointer-events:none;z-index:0;
+}
+body::after{
+  content:'';
+  position:fixed;inset:0;
+  background:radial-gradient(circle at 20% 10%,rgba(124,77,255,.15),transparent 45%),
+             radial-gradient(circle at 80% 80%,rgba(0,229,255,.1),transparent 45%);
+  pointer-events:none;z-index:0;
+}
+/* شريط التنقل */
+nav{
+  position:sticky;top:0;z-index:100;
+  background:rgba(5,10,24,.85);
+  backdrop-filter:blur(12px);
+  border-bottom:1px solid var(--border);
+  padding:0 2rem;
+}
+.nav-inner{
+  max-width:1200px;margin:0 auto;
+  display:flex;align-items:center;justify-content:space-between;
+  flex-wrap:wrap;gap:1rem;padding:1rem 0;
+}
+.logo{
+  display:flex;align-items:center;gap:.6rem;
+  font-weight:700;font-size:1.1rem;
+  color:var(--accent);
+}
+.logo .dot{
+  width:10px;height:10px;border-radius:50%;
+  background:var(--accent);
+  box-shadow:0 0 12px var(--accent);
+  animation:pulse 2s infinite;
+}
+@keyframes pulse{0%,100%{opacity:1}50%{opacity:.4}}
+nav ul{display:flex;gap:1.3rem;list-style:none;flex-wrap:wrap}
+nav a{
+  color:var(--muted);text-decoration:none;font-size:.92rem;
+  transition:.3s;position:relative;padding:.3rem 0;
+}
+nav a:hover{color:var(--accent)}
+nav a::after{
+  content:'';position:absolute;bottom:0;right:0;
+  width:0;height:2px;background:var(--accent);transition:.3s;
+}
+nav a:hover::after{width:100%}
+
+/* الحاوية */
+.container{max-width:1200px;margin:0 auto;padding:0 1.5rem;position:relative;z-index:1}
+
+/* البطل */
+.hero{
+  padding:6rem 1.5rem 4rem;
+  text-align:center;position:relative;
+}
+.hero h1{
+  font-size:clamp(2rem,5vw,3.6rem);
+  font-weight:800;
+  background:linear-gradient(135deg,var(--accent),var(--accent2),var(--accent3));
+  -webkit-background-clip:text;background-clip:text;
+  -webkit-text-fill-color:transparent;
+  margin-bottom:1rem;
+  line-height:1.4;
+  animation:fadeUp 1s ease;
+}
+.hero .subtitle{
+  font-size:clamp(1rem,2.2vw,1.4rem);
+  color:var(--muted);margin-bottom:2.5rem;
+  animation:fadeUp 1.2s ease;
+}
+@keyframes fadeUp{from{opacity:0;transform:translateY(20px)}to{opacity:1;transform:translateY(0)}}
+.chips{
+  display:flex;gap:.7rem;justify-content:center;flex-wrap:wrap;
+  animation:fadeUp 1.4s ease;
+}
+.chip{
+  padding:.5rem 1.1rem;border-radius:50px;
+  background:rgba(0,229,255,.08);
+  border:1px solid rgba(0,229,255,.3);
+  color:var(--accent);font-size:.85rem;
+}
+
+/* الأقسام */
+section{padding:4rem 0}
+.section-head{margin-bottom:2.5rem;text-align:center}
+.section-head .tag{
+  display:inline-block;font-size:.8rem;letter-spacing:2px;
+  color:var(--accent3);margin-bottom:.7rem;
+  text-transform:uppercase;
+}
+.section-head h2{
+  font-size:clamp(1.6rem,3.5vw,2.4rem);
+  margin-bottom:.8rem;
+}
+.section-head h2::before{
+  content:'// ';color:var(--accent);font-weight:400;
+}
+.section-head p{color:var(--muted);max-width:700px;margin:0 auto}
+
+/* البطاقات */
+.grid{display:grid;gap:1.5rem}
+.grid-2{grid-template-columns:repeat(auto-fit,minmax(300px,1fr))}
+.grid-3{grid-template-columns:repeat(auto-fit,minmax(260px,1fr))}
+.card{
+  background:linear-gradient(135deg,var(--card),var(--card2));
+  border:1px solid var(--border);
+  border-radius:16px;
+  padding:1.8rem;
+  position:relative;
+  overflow:hidden;
+  transition:.4s;
+}
+.card:hover{
+  transform:translateY(-4px);
+  border-color:rgba(0,229,255,.5);
+  box-shadow:0 12px 40px rgba(0,229,255,.12);
+}
+.card::before{
+  content:'';position:absolute;top:0;right:0;
+  width:60px;height:60px;
+  border-top:2px solid var(--accent);
+  border-right:2px solid var(--accent);
+  border-radius:0 16px 0 0;
+  opacity:.5;
+}
+.card .icon{
+  width:48px;height:48px;border-radius:12px;
+  display:flex;align-items:center;justify-content:center;
+  font-size:1.5rem;margin-bottom:1rem;
+  background:rgba(0,229,255,.1);
+  border:1px solid rgba(0,229,255,.3);
+}
+.card h3{font-size:1.2rem;margin-bottom:.6rem;color:var(--accent)}
+.card p{color:var(--muted);font-size:.95rem}
+.card .stat{
+  font-size:2rem;font-weight:800;color:var(--accent3);
+  display:block;margin:.5rem 0;
+}
+
+/* الرسوم البيانية */
+.chart-box{
+  background:var(--card);
+  border:1px solid var(--border);
+  border-radius:16px;
+  padding:1.8rem;
+}
+.chart-box h3{
+  color:var(--accent);margin-bottom:1.2rem;font-size:1.15rem;
+}
+.chart-wrapper{position:relative;height:340px}
+.chart-note{
+  margin-top:1rem;font-size:.85rem;color:var(--muted);
+  border-right:3px solid var(--accent2);padding-right:.8rem;
+}
+
+/* الجدول */
+table{width:100%;border-collapse:collapse;margin-top:1rem;font-size:.92rem}
+th,td{padding:.9rem 1rem;text-align:right;border-bottom:1px solid var(--border)}
+th{background:rgba(0,229,255,.08);color:var(--accent);font-weight:600}
+tr:hover td{background:rgba(0,229,255,.04)}
+
+/* الاستطلاع */
+.poll-box{
+  background:linear-gradient(135deg,var(--card),var(--card2));
+  border:1px solid var(--border);border-radius:16px;
+  padding:2rem;
+}
+.poll-option{
+  display:flex;align-items:center;gap:1rem;
+  padding:1rem 1.2rem;margin-bottom:.8rem;
+  background:rgba(0,229,255,.04);
+  border:1px solid var(--border);
+  border-radius:12px;cursor:pointer;transition:.3s;
+}
+.poll-option:hover{border-color:var(--accent);background:rgba(0,229,255,.08)}
+.poll-option input{accent-color:var(--accent);width:18px;height:18px;cursor:pointer}
+.poll-option label{cursor:pointer;flex:1;font-size:.95rem}
+.btn{
+  background:linear-gradient(135deg,var(--accent),var(--accent2));
+  color:#000;border:none;padding:.9rem 2rem;
+  border-radius:10px;font-weight:700;font-size:1rem;
+  cursor:pointer;transition:.3s;margin-top:1rem;font-family:inherit;
+}
+.btn:hover{transform:translateY(-2px);box-shadow:0 8px 25px rgba(0,229,255,.35)}
+.poll-result{margin-top:1.5rem;display:none}
+.poll-result.show{display:block;animation:fadeUp .5s}
+.bar-row{margin-bottom:1rem}
+.bar-label{display:flex;justify-content:space-between;font-size:.9rem;margin-bottom:.4rem}
+.bar-track{height:12px;background:rgba(255,255,255,.06);border-radius:6px;overflow:hidden}
+.bar-fill{
+  height:100%;border-radius:6px;
+  background:linear-gradient(90deg,var(--accent),var(--accent3));
+  width:0;transition:width 1.2s cubic-bezier(.4,0,.2,1);
+}
+
+/* الخلاصة */
+.conclusion{
+  background:linear-gradient(135deg,rgba(0,229,255,.08),rgba(124,77,255,.08));
+  border:1px solid rgba(0,229,255,.3);
+  border-radius:20px;padding:2.5rem;margin-top:2rem;
+}
+.conclusion h3{color:var(--accent3);margin-bottom:1rem;font-size:1.4rem}
+.highlight-box{
+  background:rgba(255,82,82,.08);
+  border-right:4px solid var(--warn);
+  padding:1.2rem 1.5rem;border-radius:8px;margin:1.5rem 0;
+}
+.highlight-box strong{color:var(--warn)}
+
+/* المصادر */
+.ref{
+  padding:1rem 1.2rem;margin-bottom:.8rem;
+  background:var(--card);border:1px solid var(--border);
+  border-radius:10px;font-size:.9rem;
+  transition:.3s;
+}
+.ref:hover{border-color:var(--accent2)}
+.ref .num{
+  display:inline-block;width:26px;height:26px;
+  background:var(--accent2);color:#fff;
+  border-radius:50%;text-align:center;line-height:26px;
+  font-size:.8rem;font-weight:700;margin-left:.6rem;
+}
+.ref a{color:var(--accent);text-decoration:none;font-size:.82rem;display:block;margin-top:.3rem;word-break:break-all}
+.ref a:hover{text-decoration:underline}
+
+/* التذييل */
+footer{
+  border-top:1px solid var(--border);
+  padding:2.5rem 1.5rem;text-align:center;
+  color:var(--muted);font-size:.88rem;
+  margin-top:3rem;
+}
+footer .accent{color:var(--accent)}
+
+/* تقدم القراءة */
+#progress{
+  position:fixed;top:0;right:0;height:3px;
+  background:linear-gradient(90deg,var(--accent),var(--accent3));
+  width:0;z-index:200;transition:width .1s;
+}
+
+@media(max-width:640px){
+  nav ul{gap:.8rem;font-size:.85rem}
+  .hero{padding:4rem 1rem 2.5rem}
+  section{padding:3rem 0}
+  .chart-wrapper{height:280px}
+}
+</style>
+</head>
+<body>
+
+<div id="progress"></div>
+
+<!-- التنقل -->
+<nav>
+  <div class="nav-inner">
+    <div class="logo"><span class="dot"></span> Moore & Servers</div>
+    <ul>
+      <li><a href="#question">السؤال</a></li>
+      <li><a href="#moore">قانون مور</a></li>
+      <li><a href="#energy">الطاقة</a></li>
+      <li><a href="#charts">البيانات</a></li>
+      <li><a href="#poll">الاستطلاع</a></li>
+      <li><a href="#conclusion">الخلاصة</a></li>
+      <li><a href="#sources">المصادر</a></li>
+    </ul>
+  </div>
+</nav>
+
+<!-- البطل -->
+<header class="hero">
+  <h1>قانون مور وطاقة الخوادم</h1>
+  <p class="subtitle">بين كفاءة المعالجات والطلب المتزايد على الحوسبة</p>
+  <div class="chips">
+    <span class="chip">🔬 بحث علمي تفاعلي</span>
+    <span class="chip">⚡ كفاءة الطاقة</span>
+    <span class="chip">🖥️ مراكز البيانات</span>
+    <span class="chip">📊 بيانات حقيقية</span>
+  </div>
+</header>
+
+<!-- 1. السؤال البحثي -->
+<section id="question">
+  <div class="container">
+    <div class="section-head">
+      <span class="tag">01 — الإطار النظري</span>
+      <h2>السؤال البحثي الرئيسي</h2>
+    </div>
+    <div class="card" style="max-width:900px;margin:0 auto;text-align:center">
+      <div class="icon" style="margin:0 auto 1rem">❓</div>
+      <p style="font-size:1.15rem;color:var(--text);line-height:2">
+        ما أثر استمرار تصغير حجم معالجات الحواسيب (تطبيقًا لقانون مور)
+        على خفض استهلاك الطاقة الكهربائية في أجهزة الخوادم؟
+      </p>
+    </div>
+    <div class="grid grid-3" style="margin-top:2rem">
+      <div class="card">
+        <div class="icon">🎯</div>
+        <h3>هدف البحث</h3>
+        <p>تحليل العلاقة بين تقلّص الترانزستورات وتحسّن كفاءة الطاقة لكل عملية حسابية.</p>
+      </div>
+      <div class="card">
+        <div class="icon">⚠️</div>
+        <h3>المفارقة الأساسية</h3>
+        <p>لماذا ترتفع فاتورة الطاقة الكلية لمراكز البيانات رغم تحسّن كفاءة كل شريحة؟</p>
+      </div>
+      <div class="card">
+        <div class="icon">📐</div>
+        <h3>المنهجية</h3>
+        <p>مقارنة بيانات تاريخية (1971–2024) وتحليل اتجاهات الاستهلاك والكفاءة.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- 2. قانون مور -->
+<section id="moore">
+  <div class="container">
+    <div class="section-head">
+      <span class="tag">02 — الأساس النظري</span>
+      <h2>ما هو قانون مور؟</h2>
+      <p>ملاحظة صاغها جوردون مور عام 1965 وتنبأ فيها بمضاعفة عدد الترانزستورات على الشريحة كل حوالي عامين.</p>
+    </div>
+    <div class="grid grid-2">
+      <div class="card">
+        <div class="icon">📉</div>
+        <h3>التصغير (Scaling)</h3>
+        <p>تصغير أبعاد الترانزستور يقلّل الجهد اللازم لتشغيله والطاقة المستهلكة لكل تبديل منطقي. هذا ما يُعرف بـ <strong>Dennard Scaling</strong> الذي رافق قانون مور حتى منتصف العقد الأول من الألفية.</p>
+      </div>
+      <div class="card">
+        <div class="icon">🧮</div>
+        <h3>الكفاءة لكل عملية</h3>
+        <span class="stat">↓ طاقة/عملية</span>
+        <p>كلما صغرت المعالجات، انخفضت الطاقة المستهلكة لإتمام عملية حسابية واحدة. هذا هو الجانب الإيجابي للقانون.</p>
+      </div>
+      <div class="card">
+        <div class="icon">📈</div>
+        <h3>مضاعفة الأداء</h3>
+        <p>عدد الترانزستورات يتضاعف كل ~2 سنة، ما يعني أداءً أعلى بنفس المساحة، لكنه يستدعي أيضاً طاقة تبريد وتشغيل إضافية على مستوى النظام.</p>
+      </div>
+      <div class="card">
+        <div class="icon">🧱</div>
+        <h3>حدود فيزيائية</h3>
+        <p>عند أحجام دون 3 نانومتر تقترب الترانزستورات من حدود فيزيائية (تسرب كمي، حرارة)؛ ما جعل العائد على التصغير يتراجع وارتفعت كثافة الطاقة.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- 3. الطاقة -->
+<section id="energy">
+  <div class="container">
+    <div class="section-head">
+      <span class="tag">03 — تحليل الطاقة</span>
+      <h2>الكفاءة مقابل الاستهلاك الكلي</h2>
+      <p>هنا يظهر الفرق الجوهري الذي يجيب عن السؤال البحثي.</p>
+    </div>
+    <div class="grid grid-2">
+      <div class="card">
+        <div class="icon" style="background:rgba(0,255,163,.1);border-color:rgba(0,255,163,.3)">⚡</div>
+        <h3 style="color:var(--accent3)">كفاءة الطاقة (Per-operation)</h3>
+        <p>الطاقة المستهلكة لكل عملية حسابية انخفضت بشكل هائل منذ السبعينيات — بنسبة تتجاوز <strong>99.9%</strong> لكل عملية. هذا هو الأثر الإيجابي المباشر لقانون مور.</p>
+      </div>
+      <div class="card">
+        <div class="icon" style="background:rgba(255,82,82,.1);border-color:rgba(255,82,82,.3)">📊</div>
+        <h3 style="color:var(--warn)">الاستهلاك الكلي (Total)</h3>
+        <p>لكن الطلب على الحوسبة نما أسرع من تحسّن الكفاءة (تأثير Jevons). فاستهلاك مراكز البيانات عالمياً ارتفع من ~200 تيراواط/ساعة إلى ما يقدّر بـ 460+ تيراواط/ساعة (2022) ويتوقع أن يتضاعف بحلول 2026–2030 مع الذكاء الاصطناعي.</p>
+      </div>
+    </div>
+    <div class="highlight-box">
+      <strong>المفارقة الأساسية:</strong> تصغير المعالجات يخفض الطاقة لكل عملية حسابية، لكن عدد العمليات الحسابية المطلوبة عالمياً (ذكاء اصطناعي، سحابة، بيانات ضخمة) ينمو بوتيرة أسرع، فيؤدي ذلك إلى ارتفاع صافي الاستهلاك الكلي للطاقة في مراكز البيانات.
+    </div>
+  </div>
+</section>
+
+<!-- 4. الرسوم البيانية -->
+<section id="charts">
+  <div class="container">
+    <div class="section-head">
+      <span class="tag">04 — البيانات والرسوم</span>
+      <h2>الرسوم البيانية التفاعلية</h2>
+      <p>مرّر المؤشر فوق النقاط لرؤية القيم التفصيلية.</p>
+    </div>
+    <div class="grid grid-2" style="margin-bottom:1.5rem">
+      <div class="chart-box">
+        <h3>📉 عدد الترانزستورات على الشريحة (1971–2024)</h3>
+        <div class="chart-wrapper"><canvas id="chartMoore"></canvas></div>
+        <p class="chart-note">مقياس لوغاريتمي: يوضح النمو الأسي وفق قانون مور (Intel 4004 → معالجات حديثة).</p>
+      </div>
+      <div class="chart-box">
+        <h3>⚡ الطاقة لكل عملية حسابية (تقديري)</h3>
+        <div class="chart-wrapper"><canvas id="chartEfficiency"></canvas></div>
+        <p class="chart-note">انخفاض هائل في الطاقة اللازمة لكل عملية حسابية بفضل التصغير.</p>
+      </div>
+    </div>
+    <div class="grid grid-2">
+      <div class="chart-box">
+        <h3>🌍 الاستهلاك الكلي لمراكز البيانات عالمياً (TWh)</h3>
+        <div class="chart-wrapper"><canvas id="chartTotal"></canvas></div>
+        <p class="chart-note">ارتفاع مطّرد رغم تحسّن كفاءة الشرائح — نتيجة نمو الطلب (AI & Cloud).</p>
+      </div>
+      <div class="chart-box">
+        <h3>⚖️ المقارنة: الكفاءة مقابل الاستهلاك الكلي</h3>
+        <div class="chart-wrapper"><canvas id="chartCompare"></canvas></div>
+        <p class="chart-note">المنحنى الأخضر (كفاءة/عملية) يهبط، بينما المنحنى الأحمر (إجمالي الطاقة) يصعد.</p>
+      </div>
+    </div>
+
+    <!-- جدول المقارنة -->
+    <div class="chart-box" style="margin-top:1.5rem">
+      <h3>📋 جدول مقارنة علمي</h3>
+      <div style="overflow-x:auto">
+        <table>
+          <thead>
+            <tr><th>الفترة</th><th>حجم العملية</th><th>طاقة/عملية</th><th>إجمالي طاقة المراكز</th><th>الملاحظة</th></tr>
+          </thead>
+          <tbody>
+            <tr><td>1971–1990</td><td>10µm → 1µm</td><td>مرتفعة جداً</td><td>منخفضة</td><td>بدايات قانون مور</td></tr>
+            <tr><td>1990–2005</td><td>1µm → 90nm</td><td>انخفاض حاد</td><td>نمو معتدل</td><td>عصر Dennard Scaling</td></tr>
+            <tr><td>2005–2015</td><td>90nm → 14nm</td><td>انخفاض مستمر</td><td>نمو متسارع</td><td>بداية تراجع Dennard</td></tr>
+            <tr><td>2015–2024</td><td>14nm → 3nm</td><td>تحسّن أبطأ</td><td>نمو حاد (AI)</td><td>تأثير Jevons واضح</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- 5. الاستطلاع -->
+<section id="poll">
+  <div class="container">
+    <div class="section-head">
+      <span class="tag">05 — مشاركة تفاعلية</span>
+      <h2>استطلاع رأي</h2>
+      <p>شارك برأيك العلمي حول السؤال البحثي.</p>
+    </div>
+    <div class="poll-box" style="max-width:800px;margin:0 auto">
+      <p style="margin-bottom:1.2rem;font-size:1.05rem">
+        <strong>في رأيك، هل يؤدي استمرار تصغير المعالجات (قانون مور) إلى خفض استهلاك الطاقة الكهربائية الكلي في مراكز البيانات؟</strong>
+      </p>
+      <form id="pollForm">
+        <div class="poll-option">
+          <input type="radio" name="vote" id="v1" value="a">
+          <label for="v1">نعم، الكفاءة الأعلى تقلّل الاستهلاك الكلي.</label>
+        </div>
+        <div class="poll-option">
+          <input type="radio" name="vote" id="v2" value="b">
+          <label for="v2">لا، الطلب المتزايد على الحوسبة يرفع الاستهلاك الكلي رغم الكفاءة.</label>
+        </div>
+        <div class="poll-option">
+          <input type="radio" name="vote" id="v3" value="c">
+          <label for="v3">يعتمد على نوع الاستخدام (ذكاء اصطناعي / خدمات سحابية / خوادم تقليدية).</label>
+        </div>
+        <div class="poll-option">
+          <input type="radio" name="vote" id="v4" value="d">
+          <label for="v4">لا أملك معلومات كافية للإجابة.</label>
+        </div>
+        <button type="submit" class="btn">🗳️ صوّت الآن</button>
+      </form>
+      <div class="poll-result" id="pollResult">
+        <h4 style="margin-bottom:1rem;color:var(--accent)">نتائج التصويت (توضيحية)</h4>
+        <div class="bar-row">
+          <div class="bar-label"><span>نعم — الكفاءة تقلّل الاستهلاك</span><span id="pctA">0%</span></div>
+          <div class="bar-track"><div class="bar-fill" id="barA"></div></div>
+        </div>
+        <div class="bar-row">
+          <div class="bar-label"><span>لا — الطلب يرفع الاستهلاك</span><span id="pctB">0%</span></div>
+          <div class="bar-track"><div class="bar-fill" id="barB"></div></div>
+        </div>
+        <div class="bar-row">
+          <div class="bar-label"><span>يعتمد على نوع الاستخدام</span><span id="pctC">0%</span></div>
+          <div class="bar-track"><div class="bar-fill" id="barC"></div></div>
+        </div>
+        <div class="bar-row">
+          <div class="bar-label"><span>لا أملك معلومات كافية</span><span id="pctD">0%</span></div>
+          <div class="bar-track"><div class="bar-fill" id="barD"></div></div>
+        </div>
+        <p style="font-size:.82rem;color:var(--muted);margin-top:1rem">
+          * النتائج توضيحية للعرض فقط. تم جمعها من استطلاع افتراضي داخل مشروع البحث.
+        </p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- 6. الخلاصة -->
+<section id="conclusion">
+  <div class="container">
+    <div class="section-head">
+      <span class="tag">06 — الإجابة عن السؤال</span>
+      <h2>الخلاصة البحثية</h2>
+    </div>
+    <div class="conclusion">
+      <h3>📌 الإجابة المختصرة</h3>
+      <p style="font-size:1.05rem;line-height:2">
+        <strong>نعم جزئياً، لا كلياً.</strong> يؤدي تصغير المعالجات وفق قانون مور إلى
+        <strong style="color:var(--accent3)">خفض الطاقة المستهلكة لكل عملية حسابية</strong> بشكل هائل،
+        لكنه <strong style="color:var(--warn)">لا يؤدي بالضرورة إلى خفض الاستهلاك الكلي</strong>
+        لمراكز البيانات، لأن الطلب على الحوسبة (الذكاء الاصطناعي، السحابة، البيانات الضخمة)
+        ينمو بوتيرة أسرع من تحسّن الكفاءة — وهذا ما يُعرف بـ <strong>مفارقة Jevons</strong>.
+      </p>
+
+      <div class="highlight-box">
+        <strong>الفرق الجوهري:</strong><br>
+        • <strong>كفاءة الطاقة (Efficiency):</strong> طاقة أقل لكل عملية → تحسّنت بفضل قانون مور.<br>
+        • <strong>الاستهلاك الكلي (Total Consumption):</strong> إجمالي الكهرباء → يرتفع لأن عدد العمليات يتضاعف باستمرار.
+      </div>
+
+      <h3 style="margin-top:1.5rem">🔬 توصيات بحثية</h3>
+      <ul style="list-style:none;padding:0">
+        <li style="padding:.6rem 0;border-bottom:1px solid var(--border)">✅ التركيز على كفاءة الأداء الكلية للنظام (PUE) لا الشريحة فقط.</li>
+        <li style="padding:.6rem 0;border-bottom:1px solid var(--border)">✅ استخدام معماريات متخصصة (ASIC/GPU) لكفاءة أعلى في أحمال الذكاء الاصطناعي.</li>
+        <li style="padding:.6rem 0;border-bottom:1px solid var(--border)">✅ التبريد السائل والطاقة المتجددة لتقليل الأثر الكلي.</li>
+        <li style="padding:.6rem 0">✅ وضع سياسات كفاءة إلزامية لمراكز البيانات الكبرى.</li>
+      </ul>
+    </div>
+  </div>
+</section>
+
+<!-- 7. المصادر -->
+<section id="sources">
+  <div class="container">
+    <div class="section-head">
+      <span class="tag">07 — التوثيق</span>
+      <h2>المصادر الموثوقة</h2>
+      <p>مراجع علمية ورسمية معتمدة في البحث.</p>
+    </div>
+    <div style="max-width:900px;margin:0 auto">
+      <div class="ref"><span class="num">1</span><strong>Moore, G. E. (1965).</strong> Cramming more components onto integrated circuits. <em>Electronics</em>, 38(8).
+        <a href="https://newsroom.intel.com/wp-content/uploads/sites/11/2018/05/moores-law-electronics.pdf" target="_blank" rel="noopener">https://newsroom.intel.com/.../moores-law-electronics.pdf</a>
+      </div>
+      <div class="ref"><span class="num">2</span><strong>IEA (2024).</strong> Electricity 2024: Analysis and Forecast to 2026. <em>International Energy Agency</em>.
+        <a href="https://www.iea.org/reports/electricity-2024" target="_blank" rel="noopener">https://www.iea.org/reports/electricity-2024</a>
+      </div>
+      <div class="ref"><span class="num">3</span><strong>Masanet, E., et al. (2020).</strong> Recalibrating global data center energy-use estimates. <em>Science</em>, 367(6481), 984–986.
+        <a href="https://www.science.org/doi/10.1126/science.aba3758" target="_blank" rel="noopener">https://www.science.org/doi/10.1126/science.aba3758</a>
+      </div>
+      <div class="ref"><span class="num">4</span><strong>Dennard, R. H., et al. (1974).</strong> Design of ion-implanted MOSFETs with very small physical dimensions. <em>IEEE Journal of Solid-State Circuits</em>, 9(5), 256–268.
+        <a href="https://ieeexplore.ieee.org/document/1050511" target="_blank" rel="noopener">https://ieeexplore.ieee.org/document/1050511</a>
+      </div>
+      <div class="ref"><span class="num">5</span><strong>Uptime Institute (2024).</strong> Global Data Center Survey 2024. <em>Uptime Institute Intelligence</em>.
+        <a href="https://uptimeinstitute.com/resources/research-and-reports" target="_blank" rel="noopener">https://uptimeinstitute.com/resources/research-and-reports</a>
+      </div>
+      <div class="ref"><span class="num">6</span><strong>Jones, N. (2018).</strong> How to stop data centres from gobbling up the world's electricity. <em>Nature</em>, 561, 163–166.
+        <a href="https://www.nature.com/articles/d41586-018-06610-y" target="_blank" rel="noopener">https://www.nature.com/articles/d41586-018-06610-y</a>
+      </div>
+    </div>
+  </div>
+</section>
+
+<footer>
+  <p>مشروع بحث علمي تعليمي — <span class="accent">قانون مور وطاقة الخوادم</span></p>
+  <p style="margin-top:.5rem;font-size:.82rem">© 2024 — جميع البيانات لأغراض تعليمية وتوثيقية.</p>
+</footer>
+
+<script>
+/* شريط تقدم القراءة */
+window.addEventListener('scroll', () => {
+  const h = document.documentElement;
+  const pct = (h.scrollTop / (h.scrollHeight - h.clientHeight)) * 100;
+  document.getElementById('progress').style.width = pct + '%';
+});
+
+/* إعدادات Chart.js العامة */
+Chart.defaults.color = '#8ba3c7';
+Chart.defaults.borderColor = 'rgba(30,58,95,.6)';
+Chart.defaults.font.family = "'Segoe UI', Tahoma, sans-serif";
+
+/* 1. عدد الترانزستورات */
+new Chart(document.getElementById('chartMoore'), {
+  type: 'line',
+  data: {
+    labels: ['1971','1982','1993','2003','2012','2020','2024'],
+    datasets: [{
+      label: 'عدد الترانزستورات (مليون)',
+      data: [0.0023, 0.134, 3.1, 55, 1400, 15000, 50000],
+      borderColor: '#00e5ff',
+      backgroundColor: 'rgba(0,229,255,.15)',
+      fill: true,
+      tension: .35,
+      pointBackgroundColor: '#00e5ff',
+      pointRadius: 5,
+      pointHoverRadius: 8,
+      borderWidth: 2.5
+    }]
+  },
+  options: {
+    responsive: true,
+    maintainAspectRatio: false,
+    plugins: {
+      legend: { labels: { color: '#e6f1ff' } },
+      tooltip: { callbacks: { label: c => ` ${c.parsed.y.toLocaleString('en')} مليون ترانزستور` } }
+    },
+    scales: {
+      y: {
+        type: 'logarithmic',
+        title: { display: true, text: 'مليون ترانزستور (لوغاريتمي)' },
+        grid: { color: 'rgba(30,58,95,.4)' }
+      },
+      x: { grid: { color: 'rgba(30,58,95,.4)' } }
+    }
+  }
+});
+
+/* 2. الطاقة لكل عملية */
+new Chart(document.getElementById('chartEfficiency'), {
+  type: 'line',
+  data: {
+    labels: ['1971','1985','1995','2005','2015','2024'],
+    datasets: [{
+      label: 'الطاقة لكل عملية (وحدة نسبية)',
+      data: [1000000, 50000, 2000, 100, 10, 1],
+      borderColor: '#00ffa3',
+      backgroundColor: 'rgba(0,255,163,.15)',
+      fill: true,
+      tension: .35,
+      pointBackgroundColor: '#00ffa3',
+      pointRadius: 5,
+      borderWidth: 2.5
+    }]
+  },
+  options: {
+    responsive: true,
+    maintainAspectRatio: false,
+    plugins: {
+      legend: { labels: { color: '#e6f1ff' } },
+      tooltip: { callbacks: { label: c => ` ${c.parsed.y.toLocaleString('en')} وحدة` } }
+    },
+    scales: {
+      y: {
+        type: 'logarithmic',
+        title: { display: true, text: 'طاقة/عملية (لوغاريتمي)' },
+        grid: { color: 'rgba(30,58,95,.4)' }
+      },
+      x: { grid: { color: 'rgba(30,58,95,.4)' } }
+    }
+  }
+});
+
+/* 3. الاستهلاك الكلي */
+new Chart(document.getElementById('chartTotal'), {
+  type: 'bar',
+  data: {
+    labels: ['2010','2015','2020','2022','2024','2026*'],
+    datasets: [{
+      label: 'الاستهلاك (TWh)',
+      data: [194, 230, 280, 340, 460, 620],
+      backgroundColor: 'rgba(255,82,82,.7)',
+      borderColor: '#ff5252',
+      borderWidth: 1.5,
+      borderRadius: 6
+    }]
+  },
+  options: {
+    responsive: true,
+    maintainAspectRatio: false,
+    plugins: {
+      legend: { labels: { color: '#e6f1ff' } },
+      tooltip: { callbacks: { label: c => ` ${c.parsed.y} تيراواط/ساعة` } }
+    },
+    scales: {
+      y: {
+        title: { display: true, text: 'تيراواط/ساعة (TWh)' },
+        grid: { color: 'rgba(30,58,95,.4)' }
+      },
+      x: { grid: { display: false } }
+    }
+  }
+});
+
+/* 4. المقارنة */
+new Chart(document.getElementById('chartCompare'), {
+  type: 'line',
+  data: {
+    labels: ['1995','2000','2005','2010','2015','2020','2024'],
+    datasets: [
+      {
+        label: 'كفاءة الطاقة (طاقة/عملية) ↓',
+        data: [2000, 500, 100, 40, 15, 5, 1],
+        borderColor: '#00ffa3',
+        backgroundColor: 'rgba(0,255,163,.1)',
+        tension: .3,
+        fill: false,
+        pointRadius: 4,
+        borderWidth: 2.5,
+        yAxisID: 'y'
+      },
+      {
+        label: 'الاستهلاك الكلي (TWh) ↑',
+        data: [180, 200, 220, 250, 300, 400, 460],
+        borderColor: '#ff5252',
+        backgroundColor: 'rgba(255,82,82,.1)',
+        tension: .3,
+        fill: false,
+        pointRadius: 4,
+        borderWidth: 2.5,
+        yAxisID: 'y1'
+      }
+    ]
+  },
+  options: {
+    responsive: true,
+    maintainAspectRatio: false,
+    interaction: { mode: 'index', intersect: false },
+    plugins: {
+      legend: { labels: { color: '#e6f1ff' } }
+    },
+    scales: {
+      y: {
+        type: 'logarithmic',
+        position: 'right',
+        title: { display: true, text: 'طاقة/عملية (لوغاريتمي)' },
+        grid: { color: 'rgba(30,58,95,.4)' }
+      },
+      y1: {
+        position: 'left',
+        title: { display: true, text: 'إجمالي TWh' },
+        grid: { drawOnChartArea: false }
+      },
+      x: { grid: { color: 'rgba(30,58,95,.4)' } }
+    }
+  }
+});
+
+/* الاستطلاع */
+const pollForm = document.getElementById('pollForm');
+pollForm.addEventListener('submit', e => {
+  e.preventDefault();
+  const chosen = pollForm.querySelector('input[name="vote"]:checked');
+  if(!chosen){ alert('الرجاء اختيار إجابة واحدة قبل التصويت.'); return; }
+
+  // بيانات توضيحية
+  const base = { a: 18, b: 52, c: 24, d: 6 };
+  base[chosen.value] += 1;
+  const total = Object.values(base).reduce((s,v)=>s+v,0);
+  const pct = {};
+  Object.keys(base).forEach(k => pct[k] = Math.round(base[k]/total*100));
+
+  document.getElementById('pollResult').classList.add('show');
+  ['A','B','C','D'].forEach((k, i) => {
+    const key = ['a','b','c','d'][i];
+    document.getElementById('bar'+k).style.width = pct[key] + '%';
+    document.getElementById('pct'+k).textContent = pct[key] + '%';
+  });
+  pollForm.querySelector('.btn').textContent = '✅ تم تسجيل صوتك';
+  pollForm.querySelector('.btn').disabled = true;
+  pollForm.querySelectorAll('input').forEach(i => i.disabled = true);
+});
+</script>
+</body>
+</html>
